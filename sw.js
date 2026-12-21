@@ -1,6 +1,7 @@
 // Service worker Objectif 90 : fonctionnement hors connexion.
-const CACHE = 'objectif90-v1';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
+// Réseau d'abord (les mises à jour arrivent dès qu'on est en ligne), cache en secours hors connexion.
+const CACHE = 'objectif90-v2';
+const CORE = ['./', './index.html', './repas.js', './repas-data.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -13,16 +14,15 @@ self.addEventListener('activate', e => {
   );
 });
 
-// Cache d'abord, puis réseau ; les nouvelles ressources (polices) sont mises en cache au passage.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
+    fetch(e.request).then(res => {
       if (res && (res.ok || res.type === 'opaque')) {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(e.request, copy));
       }
       return res;
-    }).catch(() => caches.match('./index.html')))
+    }).catch(() => caches.match(e.request).then(hit => hit || caches.match('./index.html')))
   );
 });

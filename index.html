@@ -188,6 +188,42 @@
   .modal-box p{margin:0 0 16px; font-size:13.5px; line-height:1.5; color:var(--text-dim);}
   .modal-actions{display:flex; gap:10px;}
   .modal-actions .btn{flex:1;}
+
+  /* Programme alimentaire */
+  .daynav{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;}
+  .daynav button{width:42px; height:42px; border-radius:50%; border:1px solid var(--line); background:var(--surface); color:var(--accent-ink); font-size:22px; cursor:pointer;}
+  .daynav button:disabled{opacity:.35; cursor:default;}
+  .daytitle{display:flex; flex-direction:column; align-items:center; text-align:center;}
+  .daytitle b{font-family:var(--font-display); font-size:17px; font-weight:800;}
+  .daytitle span{font-size:12px; color:var(--text-dim);}
+  .bignum{font-family:var(--font-display); font-size:30px; font-weight:800; font-variant-numeric:tabular-nums; line-height:1.1;}
+  .bignum small{font-size:14px; font-weight:600; color:var(--text-dim);}
+  .pill{font-size:12px; font-weight:700; padding:5px 11px; border-radius:20px; background:var(--accent-weak); color:var(--good); white-space:nowrap;}
+  .pill.warn{background:var(--warn-weak); color:var(--warn);}
+  .meal-card h3{font-family:var(--font-display); font-size:16px; font-weight:700; margin:6px 0 8px; line-height:1.3;}
+  .meal-card .slot{font-size:11.5px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.05em; font-weight:700;}
+  ul.items{margin:0 0 8px; padding-left:18px; font-size:14px; line-height:1.55;}
+  .btnrow{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;}
+  .sub{margin-top:12px; padding-top:12px; border-top:1px solid var(--line); font-size:13.5px; line-height:1.5;}
+  .sub ol, .sub ul{margin:6px 0 0; padding-left:20px;}
+  .sub li{margin-bottom:5px;}
+  .eat{display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; cursor:pointer;}
+  .eat input[type="checkbox"]{appearance:none; -webkit-appearance:none; width:24px; height:24px; border-radius:8px; border:1.8px solid var(--text-dim); display:grid; place-content:center; margin:0; background:var(--surface); cursor:pointer;}
+  .eat input[type="checkbox"]::after{content:""; width:13px; height:13px; border-radius:4px; background:var(--good); transform:scale(0); transition:transform .12s ease;}
+  .eat input[type="checkbox"]:checked::after{transform:scale(1);}
+  .eat input[type="checkbox"]:checked{border-color:var(--good);}
+  .swaplist{display:flex; flex-direction:column; gap:8px; margin-top:8px;}
+  .swapitem{display:flex; justify-content:space-between; gap:10px; text-align:left; border:1px solid var(--line); background:var(--surface); color:var(--text); border-radius:12px; padding:10px 12px; font-size:13px; cursor:pointer;}
+  .swapitem.cur{border-color:var(--accent); background:var(--accent-weak);}
+  .swapitem span:last-child{color:var(--text-dim); white-space:nowrap; font-variant-numeric:tabular-nums;}
+  .qty{font-size:13px; font-weight:700; color:var(--accent-ink); white-space:nowrap; font-variant-numeric:tabular-nums;}
+  ul.reso-list li.checked .qty{color:var(--text-dim);}
+  details.tip summary{font-family:var(--font-display); font-size:15px; font-weight:700; cursor:pointer; list-style:none; display:flex; justify-content:space-between;}
+  details.tip summary::-webkit-details-marker{display:none;}
+  details.tip summary::after{content:"+"; color:var(--accent-ink); font-size:18px; line-height:1;}
+  details.tip[open] summary::after{content:"−";}
+  details.tip ul{margin:12px 0 0; padding-left:18px; font-size:13.5px; line-height:1.55;}
+  details.tip li{margin-bottom:7px;}
   @media (prefers-reduced-motion:reduce){ *{transition:none !important;} }
 </style>
 </head>
@@ -226,6 +262,8 @@
       </div>
 
       <div class="motivation" id="motivation"></div>
+
+      <div class="card" id="home-menu"></div>
 
       <div class="card">
         <div class="row space">
@@ -282,18 +320,7 @@
     </section>
 
     <!-- REPAS -->
-    <section class="panel" id="panel-repas">
-      <div class="soon">Étape 4 : programme sur 30 jours</div>
-      <div class="card">
-        <h2>Aperçu — Jour 1</h2>
-        <div class="meal"><div><div class="meal-name">Petit déjeuner</div><div class="meal-desc">Yaourt nature, flocons d'avoine, fruits rouges, café non sucré</div></div><div class="meal-kcal">~380 kcal</div></div>
-        <div class="meal"><div><div class="meal-name">Déjeuner</div><div class="meal-desc">Poulet grillé, quinoa, légumes vapeur, filet d'huile d'olive</div></div><div class="meal-kcal">~620 kcal</div></div>
-        <div class="meal"><div><div class="meal-name">Collation</div><div class="meal-desc">Poignée d'amandes, une pomme</div></div><div class="meal-kcal">~180 kcal</div></div>
-        <div class="meal"><div><div class="meal-name">Dîner</div><div class="meal-desc">Poisson blanc, légumes rôtis, petite portion de riz complet</div></div><div class="meal-kcal">~560 kcal</div></div>
-        <div class="kcal-total"><span>Total du jour</span><span class="big">~1 740 kcal</span></div>
-        <div class="hint" style="margin-top:6px">Cible 1 900 – 2 100 kcal, à ajuster avec votre médecin.</div>
-      </div>
-    </section>
+    <section class="panel" id="panel-repas"><div id="repas-root"></div></section>
 
     <!-- SPORT -->
     <section class="panel" id="panel-sport">
@@ -419,6 +446,8 @@
   </div>
 </div>
 
+<script src="repas-data.js"></script>
+<script src="repas.js"></script>
 <script>
 (function(){
   'use strict';
@@ -444,7 +473,8 @@
     return {
       version:1,
       profile:{depart:100, etape:95, final:90, tailleCm:183, tour:'', alcool:{vin:'',biere:'',apero:'',fort:'',sans:''}, alcoolRenseigne:false},
-      days:{}
+      days:{},
+      plan:{start:'', cycle:0, over:{}, eaten:{}, shop:{}}
     };
   }
   var S = load();
@@ -460,6 +490,7 @@
     base.profile = Object.assign(base.profile, o.profile);
     base.profile.alcool = Object.assign(defaults().profile.alcool, o.profile.alcool || {});
     base.days = o.days || {};
+    base.plan = Object.assign(defaults().plan, o.plan || {});
     return base;
   }
   function save(){
@@ -502,6 +533,7 @@
     if(location.hash.slice(1) !== name) history.replaceState(null,'','#'+name);
     $('main').scrollTop = 0;
     if(name === 'suivi') renderSuivi();
+    if(name === 'repas' && window.O90Repas) window.O90Repas.render();
   }
   function openConfig(){
     fillConfig();
@@ -590,6 +622,7 @@
     $('y-reso').textContent = y ? resoCount(yk)+' / 10' : '—';
 
     $('profile-alert').style.display = (p.tour && p.alcoolRenseigne) ? 'none' : 'flex';
+    if(window.O90Repas) window.O90Repas.renderHome();
   }
 
   function renderToday(){
@@ -700,7 +733,7 @@
       var o = JSON.parse(text), data = o && o.data ? o.data : o;
       if(!data || !data.profile || !data.days || typeof data.days !== 'object') throw new Error('format');
       S = merge(defaults(), data); save();
-      renderChecklist(); renderToday(); renderDash(); renderSuivi(); fillConfig();
+      renderChecklist(); renderToday(); renderDash(); renderSuivi(); fillConfig(); if(window.O90Repas) window.O90Repas.render();
       flash(st,'Données restaurées : '+Object.keys(S.days).length+' jour(s).');
     }catch(e){ flash(st,'Sauvegarde illisible. Collez le texte complet généré par « Générer la sauvegarde ».',true); }
   }
@@ -726,7 +759,7 @@
     confirmBox('Tout supprimer ?','Votre poids, vos résolutions, votre profil et votre historique seront effacés de cet appareil, définitivement. Pensez à générer une sauvegarde avant.', function(){
       try{ localStorage.removeItem(KEY); }catch(e){}
       S = defaults(); $('backup-text').value = '';
-      renderChecklist(); renderToday(); renderDash(); renderSuivi(); fillConfig();
+      renderChecklist(); renderToday(); renderDash(); renderSuivi(); fillConfig(); if(window.O90Repas) window.O90Repas.render();
       flash($('data-status'),'Toutes les données ont été supprimées.');
     });
   });
@@ -739,6 +772,8 @@
   }
   $('modal-cancel').addEventListener('click', function(){ pending = null; $('modal').classList.remove('open'); });
   $('modal-ok').addEventListener('click', function(){ var f = pending; pending = null; $('modal').classList.remove('open'); if(f) f(); });
+
+  window.O90 = {state:function(){ return S; }, save:save, today:today, confirm:confirmBox};
 
   /* ---------- Démarrage ---------- */
   (function(){ var s = new Date().toLocaleDateString('fr-FR',{weekday:'long', day:'numeric', month:'long'}); $('header-date').textContent = s.charAt(0).toUpperCase()+s.slice(1); })();
