@@ -160,6 +160,39 @@
   .exo-icon{width:38px; height:38px; border-radius:11px; background:var(--accent-weak); color:var(--accent-ink); display:grid; place-content:center; font-size:17px; flex:0 0 auto;}
   .exo-name{font-size:14px; font-weight:600;}
   .exo-meta{font-size:12px; color:var(--text-dim); margin-top:1px;}
+
+  /* ---------- Sport ---------- */
+  .weekstrip{display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-bottom:12px;}
+  .wd{display:flex; flex-direction:column; align-items:center; gap:2px; padding:7px 0 6px; border:1px solid var(--line); background:var(--surface); color:var(--text-dim); border-radius:13px; cursor:pointer; font-size:10.5px; font-weight:600;}
+  .wd b{font-family:var(--font-display); font-size:16px; color:var(--text);}
+  .wd i{font-style:normal; font-size:10px; font-weight:700; color:var(--accent-ink); background:var(--accent-weak); border-radius:8px; padding:0 6px;}
+  .wd.sel{background:var(--accent); border-color:var(--accent); color:#fff6ee;}
+  .wd.sel b{color:#fff6ee;} .wd.sel i{background:rgba(255,255,255,.25); color:#fff6ee;}
+  .wd.today:not(.sel){border-color:var(--accent);}
+  .wd.full:not(.sel) b{color:var(--good);} .wd.part:not(.sel) b{color:var(--accent-ink);}
+  .xitem{display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid var(--line);}
+  .xitem:first-of-type{border-top:none;}
+  .xopen{flex:1; display:flex; align-items:center; gap:12px; text-align:left; background:none; border:none; color:var(--text); padding:0; cursor:pointer; min-width:0;}
+  .xthumb{flex:0 0 74px; height:64px; background:var(--surface-2); border-radius:12px; overflow:hidden; display:block;}
+  .xthumbsvg{width:100%; height:100%; display:block;}
+  .xtxt{display:flex; flex-direction:column; gap:2px; min-width:0;}
+  .xtxt b{font-size:14px; font-weight:600;} .xtxt small{font-size:12px; color:var(--text-dim);}
+  .xitem.done .xtxt b{text-decoration:line-through; opacity:.6;}
+  .xcheck{flex:0 0 36px; width:36px; height:36px; border-radius:50%; border:2px solid var(--line); background:var(--surface); color:#fff6ee; font-size:18px; font-weight:800; cursor:pointer;}
+  .xitem.done .xcheck{background:var(--good); border-color:var(--good);}
+  .xo{position:absolute; inset:0; background:var(--bg); z-index:15; overflow-y:auto; display:none; padding:14px 16px 28px;}
+  .xo.open{display:block;}
+  .xohead{display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;}
+  .xclose{background:none; border:none; color:var(--accent-ink); font-weight:700; font-size:15px; padding:8px 4px; cursor:pointer;}
+  .xotitle{font-family:var(--font-display); font-size:22px; margin:0 0 10px;}
+  .xstage{background:var(--surface-2); border-radius:18px; margin-bottom:12px; overflow:hidden;}
+  .xsvg{width:100%; height:auto; display:block; max-height:250px;}
+  .xctl{text-align:center;}
+  .xlabel{font-size:12.5px; font-weight:700; color:var(--accent-ink); text-transform:uppercase; letter-spacing:.04em;}
+  .xbig{font-family:var(--font-display); font-weight:800; font-size:54px; line-height:1.1; margin:4px 0; font-variant-numeric:tabular-nums;}
+  .xbig small{font-size:16px; font-weight:600; color:var(--text-dim);}
+  .xsteps{margin:0; padding-left:20px; font-size:14px; line-height:1.55;} .xsteps li{margin-bottom:6px;}
+  .xo .btnrow .btn{flex:1;}
   .soon{display:inline-block; font-size:11px; font-weight:700; color:var(--accent-ink); background:var(--accent-weak); padding:3px 9px; border-radius:20px; margin-bottom:10px;}
 
   .chat-msg{max-width:86%; padding:10px 13px; border-radius:14px; font-size:13.5px; line-height:1.4; margin-bottom:9px;}
@@ -265,6 +298,8 @@
 
       <div class="card" id="home-menu"></div>
 
+      <div class="card" id="home-sport"></div>
+
       <div class="card">
         <div class="row space">
           <h2 style="margin:0">Bonnes résolutions du jour</h2>
@@ -323,16 +358,7 @@
     <section class="panel" id="panel-repas"><div id="repas-root"></div></section>
 
     <!-- SPORT -->
-    <section class="panel" id="panel-sport">
-      <div class="soon">Étape 5 : exercices guidés</div>
-      <div class="card">
-        <h2>Aperçu — Renforcement doux</h2>
-        <div class="exo"><div class="exo-icon">🚶</div><div><div class="exo-name">Marche active</div><div class="exo-meta">30 minutes, allure soutenue</div></div></div>
-        <div class="exo"><div class="exo-icon">🪑</div><div><div class="exo-name">Exercices sur chaise</div><div class="exo-meta">3 séries de 10 répétitions</div></div></div>
-        <div class="exo"><div class="exo-icon">🧱</div><div><div class="exo-name">Pompes contre un mur</div><div class="exo-meta">3 séries de 12</div></div></div>
-        <div class="exo"><div class="exo-icon">🤸</div><div><div class="exo-name">Étirements</div><div class="exo-meta">5 minutes</div></div></div>
-      </div>
-    </section>
+    <section class="panel" id="panel-sport"><div id="sport-root"></div></section>
 
     <!-- SUIVI -->
     <section class="panel" id="panel-suivi">
@@ -448,6 +474,7 @@
 
 <script src="repas-data.js"></script>
 <script src="repas.js"></script>
+<script src="exo-data.js"></script><script src="exo.js"></script>
 <script>
 (function(){
   'use strict';
@@ -474,7 +501,8 @@
       version:1,
       profile:{depart:100, etape:95, final:90, tailleCm:183, tour:'', alcool:{vin:'',biere:'',apero:'',fort:'',sans:''}, alcoolRenseigne:false},
       days:{},
-      plan:{start:'', cycle:0, over:{}, eaten:{}, shop:{}}
+      plan:{start:'', cycle:0, over:{}, eaten:{}, shop:{}},
+      sport:{start:'', done:{}}
     };
   }
   var S = load();
@@ -491,6 +519,8 @@
     base.profile.alcool = Object.assign(defaults().profile.alcool, o.profile.alcool || {});
     base.days = o.days || {};
     base.plan = Object.assign(defaults().plan, o.plan || {});
+    base.sport = Object.assign(defaults().sport, o.sport || {});
+    if(!base.sport.done) base.sport.done = {};
     return base;
   }
   function save(){
@@ -534,6 +564,7 @@
     $('main').scrollTop = 0;
     if(name === 'suivi') renderSuivi();
     if(name === 'repas' && window.O90Repas) window.O90Repas.render();
+    if(name === 'sport' && window.O90Exo) window.O90Exo.render();
   }
   function openConfig(){
     fillConfig();
@@ -623,6 +654,7 @@
 
     $('profile-alert').style.display = (p.tour && p.alcoolRenseigne) ? 'none' : 'flex';
     if(window.O90Repas) window.O90Repas.renderHome();
+    if(window.O90Exo) window.O90Exo.renderHome();
   }
 
   function renderToday(){
@@ -733,7 +765,7 @@
       var o = JSON.parse(text), data = o && o.data ? o.data : o;
       if(!data || !data.profile || !data.days || typeof data.days !== 'object') throw new Error('format');
       S = merge(defaults(), data); save();
-      renderChecklist(); renderToday(); renderDash(); renderSuivi(); fillConfig(); if(window.O90Repas) window.O90Repas.render();
+      renderChecklist(); renderToday(); renderDash(); renderSuivi(); fillConfig(); if(window.O90Repas) window.O90Repas.render(); if(window.O90Exo) window.O90Exo.render();
       flash(st,'Données restaurées : '+Object.keys(S.days).length+' jour(s).');
     }catch(e){ flash(st,'Sauvegarde illisible. Collez le texte complet généré par « Générer la sauvegarde ».',true); }
   }
@@ -759,7 +791,7 @@
     confirmBox('Tout supprimer ?','Votre poids, vos résolutions, votre profil et votre historique seront effacés de cet appareil, définitivement. Pensez à générer une sauvegarde avant.', function(){
       try{ localStorage.removeItem(KEY); }catch(e){}
       S = defaults(); $('backup-text').value = '';
-      renderChecklist(); renderToday(); renderDash(); renderSuivi(); fillConfig(); if(window.O90Repas) window.O90Repas.render();
+      renderChecklist(); renderToday(); renderDash(); renderSuivi(); fillConfig(); if(window.O90Repas) window.O90Repas.render(); if(window.O90Exo) window.O90Exo.render();
       flash($('data-status'),'Toutes les données ont été supprimées.');
     });
   });
@@ -773,7 +805,7 @@
   $('modal-cancel').addEventListener('click', function(){ pending = null; $('modal').classList.remove('open'); });
   $('modal-ok').addEventListener('click', function(){ var f = pending; pending = null; $('modal').classList.remove('open'); if(f) f(); });
 
-  window.O90 = {state:function(){ return S; }, save:save, today:today, confirm:confirmBox};
+  window.O90 = {state:function(){ return S; }, save:save, today:today, confirm:confirmBox, day:day, refresh:function(){ renderChecklist(); renderDash(); }};
 
   /* ---------- Démarrage ---------- */
   (function(){ var s = new Date().toLocaleDateString('fr-FR',{weekday:'long', day:'numeric', month:'long'}); $('header-date').textContent = s.charAt(0).toUpperCase()+s.slice(1); })();
