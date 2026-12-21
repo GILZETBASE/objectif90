@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Objectif 90</title>
+<meta name="claude:search" content="Application de suivi quotidien de perte de poids et d'hygiène de vie nommée Objectif 90, en orange. Permet d'enregistrer son poids, de cocher dix bonnes résolutions par jour, de suivre l'eau, les pas et le sommeil, de voir une courbe de progression, et de sauvegarder, exporter ou effacer ses données. Ressemble à une app de coaching santé pour iPhone.">
+<meta name="theme-color" content="#ff6a35">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Objectif 90">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Palette : orange vif sur fond chaud, vert réservé aux signaux positifs. Display Archivo, corps Work Sans. Mise en page : cadre iPhone sur grand écran, plein écran sur téléphone, onglets en bas. */
+  :root{
+    --bg:#fff8f2; --surface:#ffffff; --surface-2:#fff1e2;
+    --text:#2b2117; --text-dim:#7f6f60;
+    --accent:#ff6a35; --accent-deep:#b23d12; --accent-weak:#ffe2cf; --accent-ink:#9a3412;
+    --warn:#c2411f; --warn-weak:#fde3da; --good:#1f8a53; --line:#f1e1d1;
+    --radius:18px;
+    --font-display:"Archivo","Helvetica Neue",sans-serif;
+    --font-body:"Work Sans",-apple-system,"Helvetica Neue",sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#1c1410; --surface:#251b15; --surface-2:#2f2319;
+      --text:#f8ede3; --text-dim:#b4a090;
+      --accent:#ff8a50; --accent-deep:#5c2a12; --accent-weak:#3b2416; --accent-ink:#ffb27a;
+      --warn:#ff8a65; --warn-weak:#3a241c; --good:#5fd890; --line:#3b2c21;
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#1c1410; --surface:#251b15; --surface-2:#2f2319;
+    --text:#f8ede3; --text-dim:#b4a090;
+    --accent:#ff8a50; --accent-deep:#5c2a12; --accent-weak:#3b2416; --accent-ink:#ffb27a;
+    --warn:#ff8a65; --warn-weak:#3a241c; --good:#5fd890; --line:#3b2c21;
+    color-scheme:dark;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0; background:var(--bg); color:var(--text); font-family:var(--font-body);
+    display:flex; justify-content:center; align-items:flex-start; padding:20px 16px 40px;
+    -webkit-text-size-adjust:100%;
+  }
+  button,input,textarea{font-family:inherit;}
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+
+  .phone{
+    width:390px; max-width:100%; height:844px; max-height:94vh;
+    background:var(--surface); border-radius:38px; border:8px solid var(--surface-2);
+    box-shadow:0 30px 60px -20px rgba(178,61,18,.28);
+    overflow:hidden; display:flex; flex-direction:column; position:relative;
+  }
+  /* Sur téléphone : plein écran, sans cadre */
+  @media (max-width:520px){
+    body{padding:0;}
+    .phone{width:100%; height:100%; max-height:none; border:none; border-radius:0; box-shadow:none;}
+  }
+
+  .statusbar{height:max(14px, env(safe-area-inset-top,0px)); flex:0 0 auto;}
+  @media (min-width:521px){ .statusbar{height:24px;} }
+
+  header.app-header{flex:0 0 auto; padding:4px 16px 12px 20px; display:flex; align-items:center; justify-content:space-between; gap:10px;}
+  header.app-header h1{font-family:var(--font-display); font-size:25px; font-weight:800; margin:0; letter-spacing:-.2px;}
+  .head-right{display:flex; align-items:center; gap:10px;}
+  .date{font-size:12px; color:var(--text-dim);}
+  .gear-btn{width:34px; height:34px; border-radius:50%; border:none; background:var(--surface-2); color:var(--accent-ink); font-size:16px; display:grid; place-content:center; cursor:pointer;}
+
+  main{flex:1 1 auto; overflow-y:auto; padding:0 16px 12px; position:relative; -webkit-overflow-scrolling:touch;}
+  .panel{display:none;}
+  .panel.active{display:block;}
+
+  .card{background:var(--surface-2); border-radius:var(--radius); padding:16px 16px 18px; margin-bottom:12px;}
+  .card h2{font-family:var(--font-display); font-size:15px; font-weight:700; margin:0 0 10px; letter-spacing:-.1px;}
+  .hint{font-size:12px; color:var(--text-dim); line-height:1.45;}
+  .row{display:flex; align-items:center; gap:10px;}
+  .space{justify-content:space-between;}
+
+  /* Carte poids */
+  .weight-card{background:linear-gradient(155deg,var(--accent-deep),var(--accent)); color:#fff6ee; border-radius:var(--radius); padding:18px 18px 16px; margin-bottom:12px; box-shadow:0 10px 26px -10px rgba(255,106,53,.55);}
+  .weight-card .label{font-size:11.5px; letter-spacing:.06em; text-transform:uppercase; opacity:.85; font-weight:600;}
+  .weight-row{display:flex; align-items:flex-end; flex-wrap:wrap; gap:6px 14px; margin-top:6px;}
+  .weight-now{font-family:var(--font-display); font-variant-numeric:tabular-nums; font-size:48px; font-weight:800; line-height:1;}
+  .weight-now span{font-size:18px; font-weight:600; opacity:.85; margin-left:3px;}
+  .weight-delta{font-size:13px; font-weight:700; background:rgba(255,255,255,.2); padding:4px 10px; border-radius:20px; margin-bottom:4px;}
+  .progress-track{margin-top:14px; height:9px; border-radius:5px; background:rgba(255,255,255,.24); overflow:hidden;}
+  .progress-fill{height:100%; width:0%; border-radius:5px; background:#fff6ee; transition:width .4s ease;}
+  .progress-labels{display:flex; justify-content:space-between; font-size:11px; margin-top:7px; opacity:.9; font-weight:500; font-variant-numeric:tabular-nums;}
+  .progress-sub{font-size:12px; margin-top:8px; opacity:.92;}
+
+  .motivation{font-family:var(--font-display); font-size:14.5px; font-weight:600; line-height:1.45; color:var(--accent-ink); background:var(--accent-weak); border-radius:var(--radius); padding:14px 16px; margin-bottom:12px;}
+
+  .profile-alert{display:flex; align-items:center; gap:10px; background:var(--warn-weak); color:var(--warn); border-radius:14px; padding:11px 13px; margin-bottom:12px; font-size:12.5px; font-weight:600;}
+  .profile-alert button{margin-left:auto; flex:0 0 auto; background:var(--warn); color:#fff; border:none; font-size:12px; font-weight:700; padding:7px 12px; border-radius:20px; cursor:pointer;}
+
+  /* Résolutions */
+  .reso-pct{font-variant-numeric:tabular-nums; font-weight:800; color:var(--good); font-size:15px; font-family:var(--font-display);}
+  ul.reso-list{list-style:none; margin:6px 0 0; padding:0;}
+  ul.reso-list li{display:flex; align-items:center; gap:12px; padding:10px 2px; border-top:1px solid var(--line); font-size:14.5px;}
+  ul.reso-list li:first-child{border-top:none;}
+  ul.reso-list input[type="checkbox"]{appearance:none; -webkit-appearance:none; width:24px; height:24px; border-radius:8px; border:1.8px solid var(--text-dim); flex:0 0 auto; display:grid; place-content:center; cursor:pointer; margin:0; background:var(--surface);}
+  ul.reso-list input[type="checkbox"]::after{content:""; width:13px; height:13px; border-radius:4px; background:var(--good); transform:scale(0); transition:transform .12s ease;}
+  ul.reso-list input[type="checkbox"]:checked::after{transform:scale(1);}
+  ul.reso-list input[type="checkbox"]:checked{border-color:var(--good);}
+  ul.reso-list label{flex:1; cursor:pointer;}
+  ul.reso-list li.checked label{color:var(--text-dim);}
+  .week-bar{margin-top:12px; padding-top:12px; border-top:1px solid var(--line);}
+  .bar-track{height:8px; border-radius:4px; background:var(--line); overflow:hidden; margin-top:6px;}
+  .bar-fill{height:100%; border-radius:4px; background:var(--accent); transition:width .3s ease;}
+
+  /* Saisie du jour */
+  .inputs-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .field{display:flex; flex-direction:column; gap:5px;}
+  .field > label{font-size:12px; font-weight:600;}
+  .field input[type="number"], .field input[type="text"], .field textarea{width:100%; border:1px solid var(--line); background:var(--surface); color:var(--text); border-radius:12px; padding:11px 12px; font-size:16px;}
+  .field textarea{font-size:12px; font-family:ui-monospace,Menlo,monospace; min-height:90px; resize:vertical;}
+  .unit-row{display:flex; align-items:center; gap:8px;}
+  .unit{font-size:12.5px; color:var(--text-dim); white-space:nowrap;}
+  .btn{border:none; background:var(--accent); color:#fff6ee; font-family:var(--font-display); font-weight:700; font-size:14.5px; padding:12px 16px; border-radius:14px; cursor:pointer;}
+  .btn.ghost{background:var(--surface); color:var(--accent-ink); border:1px solid var(--line);}
+  .btn.danger{background:var(--warn); color:#fff;}
+  .btn.small{font-size:13px; padding:9px 13px; border-radius:12px;}
+  .btn.full{width:100%;}
+  .stepper{display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:5px;}
+  .stepper button{width:36px; height:36px; border-radius:9px; border:none; background:var(--accent-weak); color:var(--accent-ink); font-size:20px; font-weight:700; cursor:pointer;}
+  .stepper .val{flex:1; text-align:center; font-family:var(--font-display); font-weight:800; font-size:17px; font-variant-numeric:tabular-nums;}
+  .status{font-size:12.5px; margin-top:8px; color:var(--good); font-weight:600; min-height:1em;}
+  .status.err{color:var(--warn);}
+
+  .metric-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px;}
+  .metric{background:var(--surface); border-radius:12px; padding:10px 12px;}
+  .metric .mlabel{font-size:11px; color:var(--text-dim);}
+  .metric .mvalue{font-family:var(--font-display); font-size:19px; font-weight:800; margin-top:2px; font-variant-numeric:tabular-nums;}
+
+  /* Graphique */
+  .chips{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;}
+  .chip{border:1px solid var(--line); background:var(--surface); color:var(--text-dim); font-size:12px; font-weight:600; padding:6px 11px; border-radius:20px; cursor:pointer;}
+  .chip.active{background:var(--accent); border-color:var(--accent); color:#fff6ee;}
+  svg.chart{width:100%; height:auto; display:block;}
+  svg.chart text{fill:var(--text-dim); font-size:9px; font-family:var(--font-body);}
+
+  /* Repas / sport (maquette) */
+  .meal{display:flex; justify-content:space-between; gap:10px; padding:10px 0; border-top:1px solid var(--line);}
+  .meal:first-of-type{border-top:none; padding-top:2px;}
+  .meal-name{font-size:11.5px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.04em; font-weight:600;}
+  .meal-desc{font-size:14px; margin-top:2px;}
+  .meal-kcal{font-size:13px; font-variant-numeric:tabular-nums; color:var(--text-dim); white-space:nowrap;}
+  .kcal-total{display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:12px; border-top:1px solid var(--line); font-size:13.5px; font-weight:700;}
+  .kcal-total .big{font-size:17px; font-family:var(--font-display); color:var(--accent-ink);}
+  .exo{display:flex; align-items:center; gap:12px; padding:10px 0; border-top:1px solid var(--line);}
+  .exo:first-of-type{border-top:none;}
+  .exo-icon{width:38px; height:38px; border-radius:11px; background:var(--accent-weak); color:var(--accent-ink); display:grid; place-content:center; font-size:17px; flex:0 0 auto;}
+  .exo-name{font-size:14px; font-weight:600;}
+  .exo-meta{font-size:12px; color:var(--text-dim); margin-top:1px;}
+  .soon{display:inline-block; font-size:11px; font-weight:700; color:var(--accent-ink); background:var(--accent-weak); padding:3px 9px; border-radius:20px; margin-bottom:10px;}
+
+  .chat-msg{max-width:86%; padding:10px 13px; border-radius:14px; font-size:13.5px; line-height:1.4; margin-bottom:9px;}
+  .chat-msg.coach{background:var(--surface); border:1px solid var(--line); border-bottom-left-radius:4px;}
+  .chat-msg.me{background:var(--accent); color:#fff6ee; margin-left:auto; border-bottom-right-radius:4px; font-weight:500;}
+
+  /* Configuration */
+  #panel-config{position:absolute; inset:0; background:var(--bg); padding:16px 16px 24px; overflow-y:auto; z-index:5;}
+  .config-head{display:flex; align-items:center; gap:10px; margin-bottom:14px;}
+  .config-head h2{font-family:var(--font-display); font-size:20px; font-weight:800; margin:0;}
+  .close-btn{width:34px; height:34px; border-radius:50%; border:none; background:var(--surface-2); color:var(--text); font-size:14px; cursor:pointer;}
+  .drink-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .medical-warning{background:var(--warn-weak); color:var(--warn); border-radius:14px; padding:12px 13px; font-size:12.5px; line-height:1.5; margin:4px 0 16px; font-weight:500;}
+  .gap{height:10px;}
+
+  nav.tabbar{flex:0 0 auto; display:flex; border-top:1px solid var(--line); background:var(--surface); padding:8px 6px calc(10px + env(safe-area-inset-bottom,0px));}
+  nav.tabbar button{flex:1; background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:3px; padding:4px 2px; color:var(--text-dim); font-size:10.5px; cursor:pointer;}
+  nav.tabbar .ico{font-size:19px; line-height:1;}
+  nav.tabbar button.active{color:var(--accent-ink); font-weight:700;}
+
+  /* Fenêtre de confirmation intégrée */
+  .modal{position:absolute; inset:0; background:rgba(20,12,6,.55); display:none; align-items:center; justify-content:center; padding:24px; z-index:20;}
+  .modal.open{display:flex;}
+  .modal-box{background:var(--surface); border-radius:20px; padding:20px; width:100%; max-width:330px;}
+  .modal-box h3{font-family:var(--font-display); margin:0 0 8px; font-size:17px;}
+  .modal-box p{margin:0 0 16px; font-size:13.5px; line-height:1.5; color:var(--text-dim);}
+  .modal-actions{display:flex; gap:10px;}
+  .modal-actions .btn{flex:1;}
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important;} }
+</style>
+</head>
+<body>
+
+<div class="phone" id="phone">
+  <div class="statusbar"></div>
+
+  <header class="app-header">
+    <h1 id="header-title">Accueil</h1>
+    <div class="head-right">
+      <div class="date" id="header-date"></div>
+      <button type="button" class="gear-btn" id="open-config" aria-label="Mon profil et mes données">⚙</button>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ACCUEIL -->
+    <section class="panel active" id="panel-accueil">
+
+      <div class="profile-alert" id="profile-alert">
+        <span>Tour de taille et consommation d'alcool à renseigner.</span>
+        <button type="button" id="alert-btn">Compléter</button>
+      </div>
+
+      <div class="weight-card">
+        <div class="label">Poids actuel</div>
+        <div class="weight-row">
+          <div class="weight-now"><b id="w-now" style="font-weight:800">100,0</b><span>kg</span></div>
+          <div class="weight-delta" id="w-delta">Départ : 100,0 kg</div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="w-fill"></div></div>
+        <div class="progress-labels"><span id="lbl-start">100 kg</span><span id="lbl-step">95 kg</span><span id="lbl-final">90 kg</span></div>
+        <div class="progress-sub" id="w-sub"></div>
+      </div>
+
+      <div class="motivation" id="motivation"></div>
+
+      <div class="card">
+        <div class="row space">
+          <h2 style="margin:0">Bonnes résolutions du jour</h2>
+          <span class="reso-pct" id="reso-pct">0 %</span>
+        </div>
+        <ul class="reso-list" id="reso-list"></ul>
+        <div class="week-bar">
+          <div class="row space"><span class="hint" style="font-weight:600">Cette semaine</span><span class="hint" id="week-pct" style="font-weight:700">0 %</span></div>
+          <div class="bar-track"><div class="bar-fill" id="week-fill" style="width:0%"></div></div>
+          <div class="hint" style="margin-top:8px">Un écart n'efface rien : on repart simplement de la prochaine case.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Ma saisie du jour</h2>
+        <div class="inputs-grid">
+          <div class="field">
+            <label for="in-poids">Poids (kg)</label>
+            <input type="text" id="in-poids" inputmode="decimal" autocomplete="off" placeholder="Ex. 99,6">
+          </div>
+          <div class="field">
+            <label for="in-pas">Pas</label>
+            <input type="number" id="in-pas" inputmode="numeric" placeholder="Ex. 8000">
+          </div>
+          <div class="field">
+            <label for="in-sommeil">Sommeil (heures)</label>
+            <input type="text" id="in-sommeil" inputmode="decimal" autocomplete="off" placeholder="Ex. 7,5">
+          </div>
+          <div class="field">
+            <label>Eau (verres de 25 cl)</label>
+            <div class="stepper">
+              <button type="button" id="eau-minus" aria-label="Un verre de moins">−</button>
+              <div class="val" id="eau-val">0</div>
+              <button type="button" id="eau-plus" aria-label="Un verre de plus">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="gap"></div>
+        <button type="button" class="btn full" id="save-day">Enregistrer ma journée</button>
+        <div class="status" id="day-status" role="status"></div>
+      </div>
+
+      <div class="card">
+        <h2>Résumé d'hier</h2>
+        <div class="metric-grid">
+          <div class="metric"><div class="mlabel">Pas</div><div class="mvalue" id="y-pas">—</div></div>
+          <div class="metric"><div class="mlabel">Eau</div><div class="mvalue" id="y-eau">—</div></div>
+          <div class="metric"><div class="mlabel">Sommeil</div><div class="mvalue" id="y-sommeil">—</div></div>
+          <div class="metric"><div class="mlabel">Résolutions</div><div class="mvalue" id="y-reso">—</div></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- REPAS -->
+    <section class="panel" id="panel-repas">
+      <div class="soon">Étape 4 : programme sur 30 jours</div>
+      <div class="card">
+        <h2>Aperçu — Jour 1</h2>
+        <div class="meal"><div><div class="meal-name">Petit déjeuner</div><div class="meal-desc">Yaourt nature, flocons d'avoine, fruits rouges, café non sucré</div></div><div class="meal-kcal">~380 kcal</div></div>
+        <div class="meal"><div><div class="meal-name">Déjeuner</div><div class="meal-desc">Poulet grillé, quinoa, légumes vapeur, filet d'huile d'olive</div></div><div class="meal-kcal">~620 kcal</div></div>
+        <div class="meal"><div><div class="meal-name">Collation</div><div class="meal-desc">Poignée d'amandes, une pomme</div></div><div class="meal-kcal">~180 kcal</div></div>
+        <div class="meal"><div><div class="meal-name">Dîner</div><div class="meal-desc">Poisson blanc, légumes rôtis, petite portion de riz complet</div></div><div class="meal-kcal">~560 kcal</div></div>
+        <div class="kcal-total"><span>Total du jour</span><span class="big">~1 740 kcal</span></div>
+        <div class="hint" style="margin-top:6px">Cible 1 900 – 2 100 kcal, à ajuster avec votre médecin.</div>
+      </div>
+    </section>
+
+    <!-- SPORT -->
+    <section class="panel" id="panel-sport">
+      <div class="soon">Étape 5 : exercices guidés</div>
+      <div class="card">
+        <h2>Aperçu — Renforcement doux</h2>
+        <div class="exo"><div class="exo-icon">🚶</div><div><div class="exo-name">Marche active</div><div class="exo-meta">30 minutes, allure soutenue</div></div></div>
+        <div class="exo"><div class="exo-icon">🪑</div><div><div class="exo-name">Exercices sur chaise</div><div class="exo-meta">3 séries de 10 répétitions</div></div></div>
+        <div class="exo"><div class="exo-icon">🧱</div><div><div class="exo-name">Pompes contre un mur</div><div class="exo-meta">3 séries de 12</div></div></div>
+        <div class="exo"><div class="exo-icon">🤸</div><div><div class="exo-name">Étirements</div><div class="exo-meta">5 minutes</div></div></div>
+      </div>
+    </section>
+
+    <!-- SUIVI -->
+    <section class="panel" id="panel-suivi">
+      <div class="card">
+        <h2>Évolution du poids</h2>
+        <div class="chips" id="chips"></div>
+        <div id="chart-box"></div>
+        <div class="metric-grid" style="margin-top:12px">
+          <div class="metric"><div class="mlabel">Départ</div><div class="mvalue" id="s-start">—</div></div>
+          <div class="metric"><div class="mlabel">Aujourd'hui</div><div class="mvalue" id="s-now">—</div></div>
+          <div class="metric"><div class="mlabel">Tour de taille</div><div class="mvalue" id="s-taille">—</div></div>
+          <div class="metric"><div class="mlabel">IMC</div><div class="mvalue" id="s-imc">—</div></div>
+        </div>
+      </div>
+      <div class="card"><h2>Alcool</h2><div class="hint" id="s-alcool">Renseignez votre consommation réelle dans votre profil pour activer ce suivi.</div></div>
+      <div class="card"><h2>Photos de progression</h2><div class="hint">Face et profil, strictement privées. Bientôt disponible.</div></div>
+    </section>
+
+    <!-- COACH -->
+    <section class="panel" id="panel-coach">
+      <div class="soon">Étape 7 : coach IA</div>
+      <div class="card">
+        <h2>Coach Objectif 90</h2>
+        <div class="chat-msg coach">Bonjour Gilles. Quand le coach sera branché, il s'appuiera sur vos pesées et vos résolutions pour vous conseiller, sans jamais remplacer un avis médical.</div>
+      </div>
+    </section>
+
+    <!-- CONFIGURATION -->
+    <section class="panel" id="panel-config">
+      <div class="config-head">
+        <button type="button" class="close-btn" id="close-config" aria-label="Fermer">✕</button>
+        <h2>Mon profil</h2>
+      </div>
+
+      <div class="card">
+        <h2>Mes repères</h2>
+        <div class="inputs-grid">
+          <div class="field"><label for="cfg-depart">Poids de départ (kg)</label><input type="text" id="cfg-depart" inputmode="decimal" autocomplete="off" ></div>
+          <div class="field"><label for="cfg-taille-cm">Taille (cm)</label><input type="number" id="cfg-taille-cm" inputmode="numeric"></div>
+          <div class="field"><label for="cfg-etape">Premier objectif (kg)</label><input type="text" id="cfg-etape" inputmode="decimal" autocomplete="off" ></div>
+          <div class="field"><label for="cfg-final">Objectif final (kg)</label><input type="text" id="cfg-final" inputmode="decimal" autocomplete="off" ></div>
+        </div>
+        <div class="gap"></div>
+        <div class="field">
+          <label for="cfg-taille">Tour de taille (cm)</label>
+          <input type="text" id="cfg-taille" inputmode="decimal" autocomplete="off" placeholder="Ex. 108">
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Ma consommation d'alcool réelle</h2>
+        <div class="hint" style="margin-bottom:12px">Répondez au plus juste : ce point de départ permet un objectif de réduction réaliste et sûr.</div>
+        <div class="drink-grid">
+          <div class="field"><label for="cfg-vin">Vin (verres/sem.)</label><input type="number" id="cfg-vin" inputmode="numeric" placeholder="0"></div>
+          <div class="field"><label for="cfg-biere">Bière (verres/sem.)</label><input type="number" id="cfg-biere" inputmode="numeric" placeholder="0"></div>
+          <div class="field"><label for="cfg-apero">Apéritifs (verres/sem.)</label><input type="number" id="cfg-apero" inputmode="numeric" placeholder="0"></div>
+          <div class="field"><label for="cfg-fort">Alcools forts (verres/sem.)</label><input type="number" id="cfg-fort" inputmode="numeric" placeholder="0"></div>
+        </div>
+        <div class="gap"></div>
+        <div class="field"><label for="cfg-sans">Jours sans alcool par semaine, actuellement</label><input type="number" id="cfg-sans" inputmode="numeric" placeholder="0"></div>
+      </div>
+
+      <div class="medical-warning">
+        Si votre consommation est quotidienne depuis longtemps, un arrêt brutal peut être dangereux. L'application proposera une réduction progressive, jamais un sevrage immédiat. En cas de dépendance, parlez-en à votre médecin : il pourra vous accompagner en sécurité.
+      </div>
+
+      <button type="button" class="btn full" id="save-config">Enregistrer mon profil</button>
+      <div class="status" id="cfg-status" role="status"></div>
+
+      <div class="card" style="margin-top:18px">
+        <h2>Mes données</h2>
+        <div class="hint" style="margin-bottom:12px">Tout reste sur cet appareil. Copiez la sauvegarde ci-dessous et conservez-la dans vos notes ou vos messages : c'est le seul moyen de retrouver vos données si l'application est réinstallée.</div>
+        <div class="field">
+          <label for="backup-text">Sauvegarde (texte)</label>
+          <textarea id="backup-text" spellcheck="false"></textarea>
+        </div>
+        <div class="row" style="margin-top:10px; flex-wrap:wrap">
+          <button type="button" class="btn small" id="btn-export">Générer la sauvegarde</button>
+          <button type="button" class="btn small ghost" id="btn-copy">Copier</button>
+          <button type="button" class="btn small ghost" id="btn-import">Restaurer depuis ce texte</button>
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label for="file-import">Ou choisir un fichier de sauvegarde</label>
+          <input type="file" id="file-import" accept=".json,application/json,text/plain">
+        </div>
+        <div class="status" id="data-status" role="status"></div>
+        <div class="gap"></div>
+        <button type="button" class="btn small danger" id="btn-wipe">Supprimer définitivement mes données</button>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button type="button" class="tab-btn active" data-tab="accueil"><span class="ico">⌂</span>Accueil</button>
+    <button type="button" class="tab-btn" data-tab="repas"><span class="ico">🍽</span>Repas</button>
+    <button type="button" class="tab-btn" data-tab="sport"><span class="ico">🏃</span>Sport</button>
+    <button type="button" class="tab-btn" data-tab="suivi"><span class="ico">📈</span>Suivi</button>
+    <button type="button" class="tab-btn" data-tab="coach"><span class="ico">💬</span>Coach</button>
+  </nav>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <h3 id="modal-title"></h3>
+      <p id="modal-text"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="modal-cancel">Annuler</button>
+        <button type="button" class="btn danger" id="modal-ok">Confirmer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var KEY = 'objectif90:v1';
+  var RESOLUTIONS = [
+    "Boire suffisamment d'eau",
+    "Marcher 30 à 45 minutes",
+    "Éviter les sodas sucrés",
+    "Réduire les sucreries",
+    "Limiter les grignotages",
+    "Manger suffisamment de légumes",
+    "Des protéines à chaque repas",
+    "Surveiller ma consommation d'alcool",
+    "Faire mes exercices prévus",
+    "Dormir au moins 7 heures"
+  ];
+  var TITLES = {accueil:'Accueil', repas:'Repas', sport:'Sport', suivi:'Suivi', coach:'Coach'};
+  var RANGES = [{k:7,l:'7 j'},{k:30,l:'30 j'},{k:90,l:'3 mois'},{k:180,l:'6 mois'},{k:365,l:'1 an'}];
+  var range = 30;
+  var storageOk = true;
+
+  function defaults(){
+    return {
+      version:1,
+      profile:{depart:100, etape:95, final:90, tailleCm:183, tour:'', alcool:{vin:'',biere:'',apero:'',fort:'',sans:''}, alcoolRenseigne:false},
+      days:{}
+    };
+  }
+  var S = load();
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(raw){ var o = JSON.parse(raw); if(o && o.profile && o.days) return merge(defaults(), o); }
+    }catch(e){ storageOk = false; }
+    return defaults();
+  }
+  function merge(base, o){
+    base.profile = Object.assign(base.profile, o.profile);
+    base.profile.alcool = Object.assign(defaults().profile.alcool, o.profile.alcool || {});
+    base.days = o.days || {};
+    return base;
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(S)); }
+    catch(e){ storageOk = false; }
+  }
+
+  /* Dates locales au format AAAA-MM-JJ */
+  function key(d){
+    var m = String(d.getMonth()+1).padStart(2,'0'), j = String(d.getDate()).padStart(2,'0');
+    return d.getFullYear()+'-'+m+'-'+j;
+  }
+  function addDays(d,n){ var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()+n); return x; }
+  function today(){ return key(new Date()); }
+  function day(k){
+    if(!S.days[k]) S.days[k] = {r:new Array(10).fill(false)};
+    if(!S.days[k].r) S.days[k].r = new Array(10).fill(false);
+    return S.days[k];
+  }
+  function peek(k){ return S.days[k] || null; }
+  function $(id){ return document.getElementById(id); }
+  function fmt(n,dec){ return Number(n).toLocaleString('fr-FR',{minimumFractionDigits:dec,maximumFractionDigits:dec}); }
+  function num(v){ var x = parseFloat(String(v).replace(',','.')); return isNaN(x) ? null : x; }
+
+  /* Poids : dernière pesée connue */
+  function weighed(){
+    return Object.keys(S.days).filter(function(k){ return typeof S.days[k].poids === 'number'; }).sort();
+  }
+  function currentWeight(){
+    var w = weighed();
+    return w.length ? S.days[w[w.length-1]].poids : S.profile.depart;
+  }
+
+  /* ---------- Navigation ---------- */
+  function showTab(name){
+    if(!TITLES[name]) name = 'accueil';
+    document.querySelectorAll('.panel').forEach(function(p){ if(p.id !== 'panel-config') p.classList.toggle('active', p.id === 'panel-'+name); });
+    document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.tab === name); });
+    $('header-title').textContent = TITLES[name];
+    if(location.hash.slice(1) !== name) history.replaceState(null,'','#'+name);
+    $('main').scrollTop = 0;
+    if(name === 'suivi') renderSuivi();
+  }
+  function openConfig(){
+    fillConfig();
+    $('panel-config').classList.add('active');
+    $('panel-config').scrollTop = 0;
+    history.replaceState(null,'','#profil');
+  }
+  function closeConfig(){
+    $('panel-config').classList.remove('active');
+    var act = document.querySelector('.tab-btn.active');
+    history.replaceState(null,'','#'+(act ? act.dataset.tab : 'accueil'));
+  }
+  function fromHash(){
+    var h = location.hash.slice(1);
+    if(h === 'profil'){ openConfig(); return; }
+    $('panel-config').classList.remove('active');
+    showTab(h);
+  }
+
+  /* ---------- Rendu : accueil ---------- */
+  function renderChecklist(){
+    var d = peek(today()) || {r:new Array(10).fill(false)};
+    var ul = $('reso-list'); ul.innerHTML = '';
+    RESOLUTIONS.forEach(function(label,i){
+      var li = document.createElement('li');
+      var cb = document.createElement('input'); cb.type='checkbox'; cb.id='r'+(i+1); cb.checked = !!d.r[i];
+      var lb = document.createElement('label'); lb.htmlFor = cb.id; lb.textContent = label;
+      li.classList.toggle('checked', cb.checked);
+      cb.addEventListener('change', function(){
+        day(today()).r[i] = cb.checked; save(); renderDash();
+      });
+      li.appendChild(cb); li.appendChild(lb); ul.appendChild(li);
+    });
+  }
+  function resoCount(k){
+    var d = peek(k); if(!d || !d.r) return 0;
+    return d.r.filter(Boolean).length;
+  }
+  function weekPct(){
+    var t = new Date(), sum = 0;
+    for(var i=0;i<7;i++) sum += resoCount(key(addDays(t,-i)));
+    return Math.round(sum/70*100);
+  }
+
+  function message(){
+    var y = peek(key(addDays(new Date(),-1)));
+    var variants = [
+      "Chaque petit geste d'aujourd'hui compte plus que la perfection.",
+      "On avance à son rythme. L'important, c'est de continuer.",
+      "Une marche, un verre d'eau, un bon repas : tout s'additionne.",
+      "Votre régularité fait le travail, bien plus que l'intensité."
+    ];
+    var v = variants[new Date().getDate() % variants.length];
+    if(!y) return "Nouvelle journée, nouveau départ. " + v;
+    var n = resoCount(key(addDays(new Date(),-1)));
+    var bits = [];
+    if(y.pas) bits.push(fmt(y.pas,0)+' pas');
+    bits.push(n+' résolution'+(n>1?'s':'')+' sur 10');
+    return "Hier : " + bits.join(', ') + ". " + v;
+  }
+
+  function renderDash(){
+    var p = S.profile, cur = currentWeight(), lost = p.depart - cur;
+    $('w-now').textContent = fmt(cur,1);
+    $('w-delta').textContent = lost > 0.049 ? '−'+fmt(lost,1)+' kg depuis le départ' : (lost < -0.049 ? '+'+fmt(-lost,1)+' kg depuis le départ' : 'Départ : '+fmt(p.depart,1)+' kg');
+    var span = p.depart - p.etape, pct = span > 0 ? Math.max(0, Math.min(1, lost/span)) : 0;
+    $('w-fill').style.width = Math.round(pct*100)+'%';
+    $('lbl-start').textContent = fmt(p.depart,0)+' kg';
+    $('lbl-step').textContent = fmt(p.etape,0)+' kg';
+    $('lbl-final').textContent = fmt(p.final,0)+' kg';
+    $('w-sub').textContent = cur <= p.etape
+      ? 'Premier objectif atteint. Prochaine étape : '+fmt(p.final,0)+' kg.'
+      : Math.round(pct*100)+' % vers '+fmt(p.etape,0)+' kg — encore '+fmt(cur-p.etape,1)+' kg.';
+    $('motivation').textContent = message();
+
+    var n = resoCount(today());
+    $('reso-pct').textContent = Math.round(n/10*100)+' %';
+    document.querySelectorAll('#reso-list li').forEach(function(li,i){ li.classList.toggle('checked', li.querySelector('input').checked); });
+    var wp = weekPct();
+    $('week-pct').textContent = wp+' %'; $('week-fill').style.width = wp+'%';
+
+    var yk = key(addDays(new Date(),-1)), y = peek(yk);
+    $('y-pas').textContent = y && y.pas ? fmt(y.pas,0) : '—';
+    $('y-eau').textContent = y && typeof y.eau === 'number' ? fmt(y.eau*0.25,2)+' L' : '—';
+    $('y-sommeil').textContent = y && y.sommeil ? fmt(y.sommeil,2).replace(',00','').replace(/(,\d)0$/,'$1')+' h' : '—';
+    $('y-reso').textContent = y ? resoCount(yk)+' / 10' : '—';
+
+    $('profile-alert').style.display = (p.tour && p.alcoolRenseigne) ? 'none' : 'flex';
+  }
+
+  function renderToday(){
+    var d = peek(today()) || {};
+    $('in-poids').value = typeof d.poids === 'number' ? String(d.poids).replace('.',',') : '';
+    $('in-pas').value = d.pas || '';
+    $('in-sommeil').value = d.sommeil ? String(d.sommeil).replace('.',',') : '';
+    $('eau-val').textContent = typeof d.eau === 'number' ? d.eau : 0;
+  }
+
+  /* ---------- Rendu : suivi ---------- */
+  function renderChips(){
+    var box = $('chips'); box.innerHTML = '';
+    RANGES.forEach(function(r){
+      var b = document.createElement('button'); b.type='button'; b.className='chip'+(r.k===range?' active':''); b.textContent = r.l;
+      b.addEventListener('click', function(){ range = r.k; renderSuivi(); });
+      box.appendChild(b);
+    });
+  }
+  function renderSuivi(){
+    renderChips();
+    var p = S.profile, cur = currentWeight();
+    $('s-start').textContent = fmt(p.depart,1)+' kg';
+    $('s-now').textContent = fmt(cur,1)+' kg';
+    $('s-taille').textContent = p.tour ? fmt(p.tour,0)+' cm' : '—';
+    var h = (p.tailleCm||183)/100;
+    $('s-imc').textContent = fmt(cur/(h*h),1);
+
+    var limit = key(addDays(new Date(), -(range-1)));
+    var pts = weighed().filter(function(k){ return k >= limit; }).map(function(k){ return {k:k, w:S.days[k].poids}; });
+    var box = $('chart-box');
+    if(pts.length < 2){
+      box.innerHTML = '<div class="hint" style="padding:18px 4px">'+(pts.length ? 'Une pesée enregistrée. La courbe apparaît dès la deuxième.' : 'Aucune pesée sur cette période. Saisissez votre poids sur l\'accueil.')+'</div>';
+    } else {
+      var W=300, H=130, L=30, R=8, T=10, B=18;
+      var t0 = new Date(pts[0].k).getTime(), t1 = new Date(pts[pts.length-1].k).getTime(); if(t1===t0) t1 = t0+86400000;
+      var ws = pts.map(function(q){return q.w;}), mn = Math.min.apply(null,ws), mx = Math.max.apply(null,ws);
+      if(mx-mn < 1){ mn -= .5; mx += .5; } else { mn = Math.floor(mn); mx = Math.ceil(mx); }
+      function X(k){ return L + (new Date(k).getTime()-t0)/(t1-t0)*(W-L-R); }
+      function Y(w){ return T + (mx-w)/(mx-mn)*(H-T-B); }
+      var line = pts.map(function(q){ return X(q.k).toFixed(1)+','+Y(q.w).toFixed(1); }).join(' ');
+      var last = pts[pts.length-1];
+      var area = 'M'+X(pts[0].k).toFixed(1)+','+(H-B)+' L'+line.replace(/ /g,' L')+' L'+X(last.k).toFixed(1)+','+(H-B)+' Z';
+      var fd = function(k){ var d = new Date(k); return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}); };
+      box.innerHTML =
+        '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Courbe de poids">'+
+        '<line x1="'+L+'" y1="'+T+'" x2="'+(W-R)+'" y2="'+T+'" stroke="var(--line)"/>'+
+        '<line x1="'+L+'" y1="'+(H-B)+'" x2="'+(W-R)+'" y2="'+(H-B)+'" stroke="var(--line)"/>'+
+        '<text x="'+(L-4)+'" y="'+(T+3)+'" text-anchor="end">'+mx+'</text>'+
+        '<text x="'+(L-4)+'" y="'+(H-B+3)+'" text-anchor="end">'+mn+'</text>'+
+        '<path d="'+area+'" fill="var(--accent)" opacity=".14"/>'+
+        '<polyline points="'+line+'" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'+
+        '<circle cx="'+X(last.k).toFixed(1)+'" cy="'+Y(last.w).toFixed(1)+'" r="4" fill="var(--accent)"/>'+
+        '<text x="'+L+'" y="'+(H-4)+'">'+fd(pts[0].k)+'</text>'+
+        '<text x="'+(W-R)+'" y="'+(H-4)+'" text-anchor="end">'+fd(last.k)+'</text>'+
+        '</svg>';
+    }
+
+    var a = p.alcool, tot = (num(a.vin)||0)+(num(a.biere)||0)+(num(a.apero)||0)+(num(a.fort)||0);
+    $('s-alcool').textContent = p.alcoolRenseigne
+      ? tot+' verre'+(tot>1?'s':'')+' par semaine en moyenne actuellement, '+(num(a.sans)||0)+' jour'+((num(a.sans)||0)>1?'s':'')+' sans alcool. Votre objectif de réduction sera défini avec vous, progressivement.'
+      : 'Renseignez votre consommation réelle dans votre profil pour activer ce suivi.';
+  }
+
+  /* ---------- Saisie du jour ---------- */
+  function flash(el,msg,err){
+    el.textContent = msg; el.classList.toggle('err', !!err);
+    clearTimeout(el._t); el._t = setTimeout(function(){ el.textContent=''; }, 3500);
+  }
+  $('eau-plus').addEventListener('click', function(){ var d = day(today()); d.eau = Math.min(30,(d.eau||0)+1); save(); $('eau-val').textContent = d.eau; });
+  $('eau-minus').addEventListener('click', function(){ var d = day(today()); d.eau = Math.max(0,(d.eau||0)-1); save(); $('eau-val').textContent = d.eau; });
+  $('save-day').addEventListener('click', function(){
+    var d = day(today()), st = $('day-status');
+    var w = num($('in-poids').value), pas = num($('in-pas').value), sm = num($('in-sommeil').value);
+    if($('in-poids').value.trim() && (w === null || w < 30 || w > 250)){ flash(st,'Poids invalide : entrez une valeur en kg, par exemple 99,6.',true); return; }
+    if($('in-sommeil').value.trim() && (sm === null || sm < 0 || sm > 24)){ flash(st,'Sommeil invalide : entrez un nombre d\'heures entre 0 et 24.',true); return; }
+    if($('in-pas').value.trim() && (pas === null || pas < 0)){ flash(st,'Nombre de pas invalide.',true); return; }
+    if(w !== null) d.poids = Math.round(w*10)/10; else delete d.poids;
+    if(pas !== null) d.pas = Math.round(pas); else delete d.pas;
+    if(sm !== null) d.sommeil = sm; else delete d.sommeil;
+    save(); renderDash();
+    flash(st, storageOk ? 'Journée enregistrée.' : 'Enregistré, mais ce navigateur ne conserve pas les données.', !storageOk);
+  });
+
+  /* ---------- Profil ---------- */
+  function fillConfig(){
+    var p = S.profile, a = p.alcool;
+    $('cfg-depart').value = p.depart; $('cfg-etape').value = p.etape; $('cfg-final').value = p.final;
+    $('cfg-taille-cm').value = p.tailleCm; $('cfg-taille').value = p.tour;
+    $('cfg-vin').value = a.vin; $('cfg-biere').value = a.biere; $('cfg-apero').value = a.apero; $('cfg-fort').value = a.fort; $('cfg-sans').value = a.sans;
+  }
+  $('save-config').addEventListener('click', function(){
+    var st = $('cfg-status'), dep = num($('cfg-depart').value), et = num($('cfg-etape').value), fi = num($('cfg-final').value), tc = num($('cfg-taille-cm').value);
+    if(dep === null || et === null || fi === null || tc === null || !(dep > et && et >= fi)){ flash(st,'Vérifiez vos repères : départ > premier objectif ≥ objectif final.',true); return; }
+    var p = S.profile; p.depart = dep; p.etape = et; p.final = fi; p.tailleCm = tc;
+    p.tour = num($('cfg-taille').value) || '';
+    var a = p.alcool; a.vin = $('cfg-vin').value; a.biere = $('cfg-biere').value; a.apero = $('cfg-apero').value; a.fort = $('cfg-fort').value; a.sans = $('cfg-sans').value;
+    p.alcoolRenseigne = [a.vin,a.biere,a.apero,a.fort,a.sans].some(function(v){ return String(v).trim() !== ''; });
+    save(); renderDash(); renderSuivi();
+    flash(st, storageOk ? 'Profil enregistré.' : 'Enregistré, mais ce navigateur ne conserve pas les données.', !storageOk);
+  });
+
+  /* ---------- Sauvegarde, restauration, suppression ---------- */
+  function backupText(){ return JSON.stringify({app:'objectif90', exportedAt:new Date().toISOString(), data:S}, null, 1); }
+  function restore(text){
+    var st = $('data-status');
+    try{
+      var o = JSON.parse(text), data = o && o.data ? o.data : o;
+      if(!data || !data.profile || !data.days || typeof data.days !== 'object') throw new Error('format');
+      S = merge(defaults(), data); save();
+      renderChecklist(); renderToday(); renderDash(); renderSuivi(); fillConfig();
+      flash(st,'Données restaurées : '+Object.keys(S.days).length+' jour(s).');
+    }catch(e){ flash(st,'Sauvegarde illisible. Collez le texte complet généré par « Générer la sauvegarde ».',true); }
+  }
+  $('btn-export').addEventListener('click', function(){ $('backup-text').value = backupText(); flash($('data-status'),'Sauvegarde générée. Copiez-la et conservez-la.'); });
+  $('btn-copy').addEventListener('click', function(){
+    var ta = $('backup-text'); if(!ta.value) ta.value = backupText();
+    var done = function(){ flash($('data-status'),'Sauvegarde copiée.'); };
+    var fail = function(){ ta.focus(); ta.select(); flash($('data-status'),'Texte sélectionné : copiez-le avec le menu de votre téléphone.',true); };
+    try{ navigator.clipboard.writeText(ta.value).then(done, fail); }catch(e){ fail(); }
+  });
+  $('btn-import').addEventListener('click', function(){
+    var t = $('backup-text').value.trim();
+    if(!t){ flash($('data-status'),'Collez d\'abord le texte de sauvegarde dans le cadre ci-dessus.',true); return; }
+    confirmBox('Restaurer cette sauvegarde ?','Vos données actuelles seront remplacées par celles de la sauvegarde.', function(){ restore(t); });
+  });
+  $('file-import').addEventListener('change', function(ev){
+    var f = ev.target.files && ev.target.files[0]; if(!f) return;
+    var r = new FileReader();
+    r.onload = function(){ $('backup-text').value = String(r.result); confirmBox('Restaurer ce fichier ?','Vos données actuelles seront remplacées.', function(){ restore(String(r.result)); }); };
+    r.readAsText(f);
+  });
+  $('btn-wipe').addEventListener('click', function(){
+    confirmBox('Tout supprimer ?','Votre poids, vos résolutions, votre profil et votre historique seront effacés de cet appareil, définitivement. Pensez à générer une sauvegarde avant.', function(){
+      try{ localStorage.removeItem(KEY); }catch(e){}
+      S = defaults(); $('backup-text').value = '';
+      renderChecklist(); renderToday(); renderDash(); renderSuivi(); fillConfig();
+      flash($('data-status'),'Toutes les données ont été supprimées.');
+    });
+  });
+
+  /* Fenêtre de confirmation intégrée (pas de confirm() natif) */
+  var pending = null;
+  function confirmBox(title,text,ok){
+    $('modal-title').textContent = title; $('modal-text').textContent = text; pending = ok;
+    $('modal').classList.add('open'); $('modal-cancel').focus();
+  }
+  $('modal-cancel').addEventListener('click', function(){ pending = null; $('modal').classList.remove('open'); });
+  $('modal-ok').addEventListener('click', function(){ var f = pending; pending = null; $('modal').classList.remove('open'); if(f) f(); });
+
+  /* ---------- Démarrage ---------- */
+  (function(){ var s = new Date().toLocaleDateString('fr-FR',{weekday:'long', day:'numeric', month:'long'}); $('header-date').textContent = s.charAt(0).toUpperCase()+s.slice(1); })();
+  document.querySelectorAll('.tab-btn').forEach(function(b){ b.addEventListener('click', function(){ if($('panel-config').classList.contains('active')) $('panel-config').classList.remove('active'); showTab(b.dataset.tab); }); });
+  $('open-config').addEventListener('click', openConfig);
+  $('alert-btn').addEventListener('click', openConfig);
+  $('close-config').addEventListener('click', closeConfig);
+  window.addEventListener('hashchange', fromHash);
+
+  renderChecklist(); renderToday(); renderDash(); fromHash();
+
+  /* Hors connexion : actif seulement une fois l'application hébergée */
+  try{ if('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) navigator.serviceWorker.register('sw.js').catch(function(){}); }catch(e){}
+})();
+</script>
+</body>
+</html>
