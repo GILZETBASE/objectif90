@@ -1,7 +1,7 @@
 // Service worker Objectif 90 : fonctionnement hors connexion.
 // Réseau d'abord (les mises à jour arrivent dès qu'on est en ligne), cache en secours hors connexion.
-const CACHE = 'objectif90-v3';
-const CORE = ['./', './index.html', './repas.js', './repas-data.js','./exo.js','./exo-data.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
+const CACHE = 'objectif90-v4';
+const CORE = ['./', './index.html', './repas.js', './repas-data.js','./exo.js','./exo-data.js','./suivi.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

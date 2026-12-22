@@ -161,6 +161,18 @@
   .exo-name{font-size:14px; font-weight:600;}
   .exo-meta{font-size:12px; color:var(--text-dim); margin-top:1px;}
 
+
+  /* ---------- Suivi ---------- */
+  .metric .msub{font-size:11px; color:var(--text-dim); margin-top:2px;}
+  .chips.rng{margin-top:-2px;}
+  .phgrid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:6px 0 10px;}
+  .phgrid figure{margin:0;} .phgrid figcaption{font-size:11.5px; color:var(--text-dim); text-align:center; margin-top:5px; font-weight:600;}
+  .phimg{width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:14px; background:var(--surface-2); display:block;}
+  .phthumbs{display:flex; gap:8px; overflow-x:auto; padding-bottom:4px;}
+  .phthumb{flex:0 0 auto; border:2px solid transparent; background:none; border-radius:12px; padding:2px; cursor:pointer; color:var(--text-dim); font-size:10.5px; display:flex; flex-direction:column; align-items:center; gap:3px;}
+  .phthumb img{width:54px; height:72px; object-fit:cover; border-radius:9px; display:block;}
+  .phthumb.sel{border-color:var(--accent);}
+  label.phadd{display:block; text-align:center; cursor:pointer;} label.phadd.off{opacity:.6;}
   /* ---------- Sport ---------- */
   .weekstrip{display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-bottom:12px;}
   .wd{display:flex; flex-direction:column; align-items:center; gap:2px; padding:7px 0 6px; border:1px solid var(--line); background:var(--surface); color:var(--text-dim); border-radius:13px; cursor:pointer; font-size:10.5px; font-weight:600;}
@@ -329,11 +341,23 @@
             <input type="text" id="in-sommeil" inputmode="decimal" autocomplete="off" placeholder="Ex. 7,5">
           </div>
           <div class="field">
+            <label for="in-tour">Tour de taille (cm)</label>
+            <input type="text" id="in-tour" inputmode="decimal" autocomplete="off" placeholder="Ex. 108">
+          </div>
+          <div class="field">
             <label>Eau (verres de 25 cl)</label>
             <div class="stepper">
               <button type="button" id="eau-minus" aria-label="Un verre de moins">−</button>
               <div class="val" id="eau-val">0</div>
               <button type="button" id="eau-plus" aria-label="Un verre de plus">+</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Alcool (verres)</label>
+            <div class="stepper">
+              <button type="button" id="alc-minus" aria-label="Un verre de moins">−</button>
+              <div class="val" id="alc-val">–</div>
+              <button type="button" id="alc-plus" aria-label="Un verre de plus">+</button>
             </div>
           </div>
         </div>
@@ -361,21 +385,7 @@
     <section class="panel" id="panel-sport"><div id="sport-root"></div></section>
 
     <!-- SUIVI -->
-    <section class="panel" id="panel-suivi">
-      <div class="card">
-        <h2>Évolution du poids</h2>
-        <div class="chips" id="chips"></div>
-        <div id="chart-box"></div>
-        <div class="metric-grid" style="margin-top:12px">
-          <div class="metric"><div class="mlabel">Départ</div><div class="mvalue" id="s-start">—</div></div>
-          <div class="metric"><div class="mlabel">Aujourd'hui</div><div class="mvalue" id="s-now">—</div></div>
-          <div class="metric"><div class="mlabel">Tour de taille</div><div class="mvalue" id="s-taille">—</div></div>
-          <div class="metric"><div class="mlabel">IMC</div><div class="mvalue" id="s-imc">—</div></div>
-        </div>
-      </div>
-      <div class="card"><h2>Alcool</h2><div class="hint" id="s-alcool">Renseignez votre consommation réelle dans votre profil pour activer ce suivi.</div></div>
-      <div class="card"><h2>Photos de progression</h2><div class="hint">Face et profil, strictement privées. Bientôt disponible.</div></div>
-    </section>
+    <section class="panel" id="panel-suivi"><div id="suivi-root"></div></section>
 
     <!-- COACH -->
     <section class="panel" id="panel-coach">
@@ -430,7 +440,7 @@
 
       <div class="card" style="margin-top:18px">
         <h2>Mes données</h2>
-        <div class="hint" style="margin-bottom:12px">Tout reste sur cet appareil. Copiez la sauvegarde ci-dessous et conservez-la dans vos notes ou vos messages : c'est le seul moyen de retrouver vos données si l'application est réinstallée.</div>
+        <div class="hint" style="margin-bottom:12px">Tout reste sur cet appareil. Les photos ne font pas partie de la sauvegarde : elles restent dans l'application. Copiez la sauvegarde ci-dessous et conservez-la dans vos notes ou vos messages : c'est le seul moyen de retrouver vos données si l'application est réinstallée.</div>
         <div class="field">
           <label for="backup-text">Sauvegarde (texte)</label>
           <textarea id="backup-text" spellcheck="false"></textarea>
@@ -439,6 +449,7 @@
           <button type="button" class="btn small" id="btn-export">Générer la sauvegarde</button>
           <button type="button" class="btn small ghost" id="btn-copy">Copier</button>
           <button type="button" class="btn small ghost" id="btn-import">Restaurer depuis ce texte</button>
+          <button type="button" class="btn small ghost" id="btn-csv">Exporter en CSV</button>
         </div>
         <div class="field" style="margin-top:12px">
           <label for="file-import">Ou choisir un fichier de sauvegarde</label>
@@ -474,7 +485,7 @@
 
 <script src="repas-data.js"></script>
 <script src="repas.js"></script>
-<script src="exo-data.js"></script><script src="exo.js"></script>
+<script src="exo-data.js"></script><script src="exo.js"></script><script src="suivi.js"></script>
 <script>
 (function(){
   'use strict';
@@ -492,8 +503,6 @@
     "Dormir au moins 7 heures"
   ];
   var TITLES = {accueil:'Accueil', repas:'Repas', sport:'Sport', suivi:'Suivi', coach:'Coach'};
-  var RANGES = [{k:7,l:'7 j'},{k:30,l:'30 j'},{k:90,l:'3 mois'},{k:180,l:'6 mois'},{k:365,l:'1 an'}];
-  var range = 30;
   var storageOk = true;
 
   function defaults(){
@@ -663,61 +672,12 @@
     $('in-pas').value = d.pas || '';
     $('in-sommeil').value = d.sommeil ? String(d.sommeil).replace('.',',') : '';
     $('eau-val').textContent = typeof d.eau === 'number' ? d.eau : 0;
+    $('in-tour').value = typeof d.tour === 'number' ? String(d.tour).replace('.',',') : '';
+    $('alc-val').textContent = typeof d.alcool === 'number' ? d.alcool : '–';
   }
 
-  /* ---------- Rendu : suivi ---------- */
-  function renderChips(){
-    var box = $('chips'); box.innerHTML = '';
-    RANGES.forEach(function(r){
-      var b = document.createElement('button'); b.type='button'; b.className='chip'+(r.k===range?' active':''); b.textContent = r.l;
-      b.addEventListener('click', function(){ range = r.k; renderSuivi(); });
-      box.appendChild(b);
-    });
-  }
-  function renderSuivi(){
-    renderChips();
-    var p = S.profile, cur = currentWeight();
-    $('s-start').textContent = fmt(p.depart,1)+' kg';
-    $('s-now').textContent = fmt(cur,1)+' kg';
-    $('s-taille').textContent = p.tour ? fmt(p.tour,0)+' cm' : '—';
-    var h = (p.tailleCm||183)/100;
-    $('s-imc').textContent = fmt(cur/(h*h),1);
-
-    var limit = key(addDays(new Date(), -(range-1)));
-    var pts = weighed().filter(function(k){ return k >= limit; }).map(function(k){ return {k:k, w:S.days[k].poids}; });
-    var box = $('chart-box');
-    if(pts.length < 2){
-      box.innerHTML = '<div class="hint" style="padding:18px 4px">'+(pts.length ? 'Une pesée enregistrée. La courbe apparaît dès la deuxième.' : 'Aucune pesée sur cette période. Saisissez votre poids sur l\'accueil.')+'</div>';
-    } else {
-      var W=300, H=130, L=30, R=8, T=10, B=18;
-      var t0 = new Date(pts[0].k).getTime(), t1 = new Date(pts[pts.length-1].k).getTime(); if(t1===t0) t1 = t0+86400000;
-      var ws = pts.map(function(q){return q.w;}), mn = Math.min.apply(null,ws), mx = Math.max.apply(null,ws);
-      if(mx-mn < 1){ mn -= .5; mx += .5; } else { mn = Math.floor(mn); mx = Math.ceil(mx); }
-      function X(k){ return L + (new Date(k).getTime()-t0)/(t1-t0)*(W-L-R); }
-      function Y(w){ return T + (mx-w)/(mx-mn)*(H-T-B); }
-      var line = pts.map(function(q){ return X(q.k).toFixed(1)+','+Y(q.w).toFixed(1); }).join(' ');
-      var last = pts[pts.length-1];
-      var area = 'M'+X(pts[0].k).toFixed(1)+','+(H-B)+' L'+line.replace(/ /g,' L')+' L'+X(last.k).toFixed(1)+','+(H-B)+' Z';
-      var fd = function(k){ var d = new Date(k); return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}); };
-      box.innerHTML =
-        '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Courbe de poids">'+
-        '<line x1="'+L+'" y1="'+T+'" x2="'+(W-R)+'" y2="'+T+'" stroke="var(--line)"/>'+
-        '<line x1="'+L+'" y1="'+(H-B)+'" x2="'+(W-R)+'" y2="'+(H-B)+'" stroke="var(--line)"/>'+
-        '<text x="'+(L-4)+'" y="'+(T+3)+'" text-anchor="end">'+mx+'</text>'+
-        '<text x="'+(L-4)+'" y="'+(H-B+3)+'" text-anchor="end">'+mn+'</text>'+
-        '<path d="'+area+'" fill="var(--accent)" opacity=".14"/>'+
-        '<polyline points="'+line+'" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'+
-        '<circle cx="'+X(last.k).toFixed(1)+'" cy="'+Y(last.w).toFixed(1)+'" r="4" fill="var(--accent)"/>'+
-        '<text x="'+L+'" y="'+(H-4)+'">'+fd(pts[0].k)+'</text>'+
-        '<text x="'+(W-R)+'" y="'+(H-4)+'" text-anchor="end">'+fd(last.k)+'</text>'+
-        '</svg>';
-    }
-
-    var a = p.alcool, tot = (num(a.vin)||0)+(num(a.biere)||0)+(num(a.apero)||0)+(num(a.fort)||0);
-    $('s-alcool').textContent = p.alcoolRenseigne
-      ? tot+' verre'+(tot>1?'s':'')+' par semaine en moyenne actuellement, '+(num(a.sans)||0)+' jour'+((num(a.sans)||0)>1?'s':'')+' sans alcool. Votre objectif de réduction sera défini avec vous, progressivement.'
-      : 'Renseignez votre consommation réelle dans votre profil pour activer ce suivi.';
-  }
+  /* ---------- Rendu : suivi (voir suivi.js) ---------- */
+  function renderSuivi(){ if(window.O90Suivi) window.O90Suivi.render(); }
 
   /* ---------- Saisie du jour ---------- */
   function flash(el,msg,err){
@@ -726,15 +686,19 @@
   }
   $('eau-plus').addEventListener('click', function(){ var d = day(today()); d.eau = Math.min(30,(d.eau||0)+1); save(); $('eau-val').textContent = d.eau; });
   $('eau-minus').addEventListener('click', function(){ var d = day(today()); d.eau = Math.max(0,(d.eau||0)-1); save(); $('eau-val').textContent = d.eau; });
+  $('alc-plus').addEventListener('click', function(){ var d = day(today()); d.alcool = Math.min(30,(typeof d.alcool === 'number' ? d.alcool : 0)+1); save(); $('alc-val').textContent = d.alcool; renderSuivi(); });
+  $('alc-minus').addEventListener('click', function(){ var d = day(today()); d.alcool = Math.max(0,(typeof d.alcool === 'number' ? d.alcool : 1)-1); save(); $('alc-val').textContent = d.alcool; renderSuivi(); });
   $('save-day').addEventListener('click', function(){
     var d = day(today()), st = $('day-status');
-    var w = num($('in-poids').value), pas = num($('in-pas').value), sm = num($('in-sommeil').value);
+    var w = num($('in-poids').value), pas = num($('in-pas').value), sm = num($('in-sommeil').value), tr = num($('in-tour').value);
     if($('in-poids').value.trim() && (w === null || w < 30 || w > 250)){ flash(st,'Poids invalide : entrez une valeur en kg, par exemple 99,6.',true); return; }
     if($('in-sommeil').value.trim() && (sm === null || sm < 0 || sm > 24)){ flash(st,'Sommeil invalide : entrez un nombre d\'heures entre 0 et 24.',true); return; }
+    if($('in-tour').value.trim() && (tr === null || tr < 40 || tr > 250)){ flash(st,'Tour de taille invalide : entrez une valeur en cm, par exemple 108.',true); return; }
     if($('in-pas').value.trim() && (pas === null || pas < 0)){ flash(st,'Nombre de pas invalide.',true); return; }
     if(w !== null) d.poids = Math.round(w*10)/10; else delete d.poids;
     if(pas !== null) d.pas = Math.round(pas); else delete d.pas;
     if(sm !== null) d.sommeil = sm; else delete d.sommeil;
+    if(tr !== null){ d.tour = Math.round(tr*10)/10; S.profile.tour = d.tour; fillConfig(); } else delete d.tour;
     save(); renderDash();
     flash(st, storageOk ? 'Journée enregistrée.' : 'Enregistré, mais ce navigateur ne conserve pas les données.', !storageOk);
   });
@@ -769,6 +733,7 @@
       flash(st,'Données restaurées : '+Object.keys(S.days).length+' jour(s).');
     }catch(e){ flash(st,'Sauvegarde illisible. Collez le texte complet généré par « Générer la sauvegarde ».',true); }
   }
+  $('btn-csv').addEventListener('click', function(){ if(window.O90Suivi){ window.O90Suivi.download(); flash($('data-status'),'Historique exporté (fichier CSV).'); } });
   $('btn-export').addEventListener('click', function(){ $('backup-text').value = backupText(); flash($('data-status'),'Sauvegarde générée. Copiez-la et conservez-la.'); });
   $('btn-copy').addEventListener('click', function(){
     var ta = $('backup-text'); if(!ta.value) ta.value = backupText();
@@ -788,9 +753,9 @@
     r.readAsText(f);
   });
   $('btn-wipe').addEventListener('click', function(){
-    confirmBox('Tout supprimer ?','Votre poids, vos résolutions, votre profil et votre historique seront effacés de cet appareil, définitivement. Pensez à générer une sauvegarde avant.', function(){
+    confirmBox('Tout supprimer ?','Votre poids, vos photos, vos résolutions, votre profil et votre historique seront effacés de cet appareil, définitivement. Pensez à générer une sauvegarde avant.', function(){
       try{ localStorage.removeItem(KEY); }catch(e){}
-      S = defaults(); $('backup-text').value = '';
+      S = defaults(); $('backup-text').value = ''; if(window.O90Suivi) window.O90Suivi.wipePhotos().then(renderSuivi);
       renderChecklist(); renderToday(); renderDash(); renderSuivi(); fillConfig(); if(window.O90Repas) window.O90Repas.render(); if(window.O90Exo) window.O90Exo.render();
       flash($('data-status'),'Toutes les données ont été supprimées.');
     });
@@ -805,7 +770,7 @@
   $('modal-cancel').addEventListener('click', function(){ pending = null; $('modal').classList.remove('open'); });
   $('modal-ok').addEventListener('click', function(){ var f = pending; pending = null; $('modal').classList.remove('open'); if(f) f(); });
 
-  window.O90 = {state:function(){ return S; }, save:save, today:today, confirm:confirmBox, day:day, refresh:function(){ renderChecklist(); renderDash(); }};
+  window.O90 = {state:function(){ return S; }, save:save, today:today, confirm:confirmBox, day:day, refresh:function(){ renderChecklist(); renderDash(); renderSuivi(); }};
 
   /* ---------- Démarrage ---------- */
   (function(){ var s = new Date().toLocaleDateString('fr-FR',{weekday:'long', day:'numeric', month:'long'}); $('header-date').textContent = s.charAt(0).toUpperCase()+s.slice(1); })();

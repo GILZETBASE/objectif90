@@ -95,6 +95,11 @@
     return h + '</div>';
   }
 
+  function alcNote(n){
+    var d = A().state().days[A().today()], v = d && typeof d.alcool === 'number' ? d.alcool : 0;
+    return (n === todayIndex() && v > 0) ? ' Alcool noté aujourd\'hui : ' + v + ' verre' + (v > 1 ? 's' : '') + ', environ ' + n0(v * 90) + ' kcal en plus.' : '';
+  }
+
   function dayHtml(){
     var n = view.day, t = totals(n), ti = todayIndex(), d = dateOf(n);
     var lo = R.target[0], hi = R.target[1], inRange = t.k >= lo && t.k <= hi;
@@ -107,7 +112,7 @@
     h += '<div class="card"><div class="row space"><div><div class="bignum">' + n0(t.k) + ' <small>kcal</small></div><div class="hint">cible ' + n0(lo) + ' à ' + n0(hi) + ' kcal · ' + t.p + ' g de protéines</div></div>';
     h += '<div class="pill' + (inRange ? '' : ' warn') + '">' + (inRange ? 'Dans la cible' : 'Hors cible') + '</div></div>';
     h += '<div class="bar-track"><div class="bar-fill" style="width:' + Math.min(100, Math.round(t.k / hi * 100)) + '%"></div></div>';
-    h += '<div class="hint" style="margin-top:8px">Déjà mangé : ' + n0(t.e) + ' kcal. Les boissons alcoolisées s\'ajoutent à ce total (un verre de vin de 12 cl représente environ 85 kcal).</div></div>';
+    h += '<div class="hint" style="margin-top:8px">Déjà mangé : ' + n0(t.e) + ' kcal.' + alcNote(n) + ' Les boissons alcoolisées s\'ajoutent à ce total (un verre de vin de 12 cl représente environ 85 kcal).</div></div>';
     R.slotOrder.forEach(function(s){ h += mealHtml(n, s); });
     h += '<div class="card"><h2>Mon plan</h2><div class="hint" style="margin-bottom:10px">Le plan dure 30 jours. Vous pouvez le redémarrer au jour 1 ou le renouveler avec de nouveaux menus.</div>';
     h += '<div class="btnrow"><button type="button" class="btn small ghost" data-act="restart">Redémarrer au jour 1</button><button type="button" class="btn small" data-act="renew">Renouveler le plan</button></div></div>';
