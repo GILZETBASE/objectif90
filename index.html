@@ -173,6 +173,11 @@
   .phthumb img{width:54px; height:72px; object-fit:cover; border-radius:9px; display:block;}
   .phthumb.sel{border-color:var(--accent);}
   label.phadd{display:block; text-align:center; cursor:pointer;} label.phadd.off{opacity:.6;}
+  /* ---------- Coach ---------- */
+  .chat{margin-top:12px; display:flex; flex-direction:column;}
+  pre.ctxpre{white-space:pre-wrap; word-break:break-word; font-size:11px; line-height:1.4; background:var(--surface-2); border-radius:10px; padding:10px; margin:0; max-height:260px; overflow:auto; font-family:ui-monospace,Menlo,monospace;}
+  .chip:disabled{opacity:.5;}
+  textarea#co-in{width:100%; border:1px solid var(--line); background:var(--surface); color:var(--text); border-radius:12px; padding:11px 12px; font-size:16px; font-family:inherit; resize:vertical;}
   /* ---------- Sport ---------- */
   .weekstrip{display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-bottom:12px;}
   .wd{display:flex; flex-direction:column; align-items:center; gap:2px; padding:7px 0 6px; border:1px solid var(--line); background:var(--surface); color:var(--text-dim); border-radius:13px; cursor:pointer; font-size:10.5px; font-weight:600;}
@@ -388,13 +393,7 @@
     <section class="panel" id="panel-suivi"><div id="suivi-root"></div></section>
 
     <!-- COACH -->
-    <section class="panel" id="panel-coach">
-      <div class="soon">Étape 7 : coach IA</div>
-      <div class="card">
-        <h2>Coach Objectif 90</h2>
-        <div class="chat-msg coach">Bonjour Gilles. Quand le coach sera branché, il s'appuiera sur vos pesées et vos résolutions pour vous conseiller, sans jamais remplacer un avis médical.</div>
-      </div>
-    </section>
+    <section class="panel" id="panel-coach"><div id="coach-root"></div></section>
 
     <!-- CONFIGURATION -->
     <section class="panel" id="panel-config">
@@ -485,7 +484,7 @@
 
 <script src="repas-data.js"></script>
 <script src="repas.js"></script>
-<script src="exo-data.js"></script><script src="exo.js"></script><script src="suivi.js"></script>
+<script src="exo-data.js"></script><script src="exo.js"></script><script src="suivi.js"></script><script src="coach.js"></script>
 <script>
 (function(){
   'use strict';
@@ -511,7 +510,8 @@
       profile:{depart:100, etape:95, final:90, tailleCm:183, tour:'', alcool:{vin:'',biere:'',apero:'',fort:'',sans:''}, alcoolRenseigne:false},
       days:{},
       plan:{start:'', cycle:0, over:{}, eaten:{}, shop:{}},
-      sport:{start:'', done:{}}
+      sport:{start:'', done:{}},
+      coach:{consent:false, consentAt:'', history:[], usage:{}}
     };
   }
   var S = load();
@@ -530,6 +530,7 @@
     base.plan = Object.assign(defaults().plan, o.plan || {});
     base.sport = Object.assign(defaults().sport, o.sport || {});
     if(!base.sport.done) base.sport.done = {};
+    base.coach = Object.assign(defaults().coach, o.coach || {});
     return base;
   }
   function save(){
@@ -574,6 +575,7 @@
     if(name === 'suivi') renderSuivi();
     if(name === 'repas' && window.O90Repas) window.O90Repas.render();
     if(name === 'sport' && window.O90Exo) window.O90Exo.render();
+    if(name === 'coach' && window.O90Coach) window.O90Coach.render();
   }
   function openConfig(){
     fillConfig();
@@ -753,9 +755,9 @@
     r.readAsText(f);
   });
   $('btn-wipe').addEventListener('click', function(){
-    confirmBox('Tout supprimer ?','Votre poids, vos photos, vos résolutions, votre profil et votre historique seront effacés de cet appareil, définitivement. Pensez à générer une sauvegarde avant.', function(){
+    confirmBox('Tout supprimer ?','Votre poids, vos photos, votre clé du coach, vos résolutions, votre profil et votre historique seront effacés de cet appareil, définitivement. Pensez à générer une sauvegarde avant.', function(){
       try{ localStorage.removeItem(KEY); }catch(e){}
-      S = defaults(); $('backup-text').value = ''; if(window.O90Suivi) window.O90Suivi.wipePhotos().then(renderSuivi);
+      S = defaults(); $('backup-text').value = ''; if(window.O90Suivi) window.O90Suivi.wipePhotos().then(renderSuivi); if(window.O90Coach){ window.O90Coach.wipe(); window.O90Coach.render(); }
       renderChecklist(); renderToday(); renderDash(); renderSuivi(); fillConfig(); if(window.O90Repas) window.O90Repas.render(); if(window.O90Exo) window.O90Exo.render();
       flash($('data-status'),'Toutes les données ont été supprimées.');
     });

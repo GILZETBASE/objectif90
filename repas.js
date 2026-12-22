@@ -245,5 +245,9 @@
     if(b){ view.sub = 'jour'; location.hash = '#repas'; }
   });
 
-  window.O90Repas = {render: render, renderHome: renderHome};
+  function todayMenu(){
+    var ti = todayIndex(); if(ti < 1 || ti > 30) return [];
+    return R.slotOrder.map(function(s){ var m = R.meals[mealId(ti, s)]; return R.slots[s] + ' : ' + m.title + ' (' + m.kcal + ' kcal)'; });
+  }
+  window.O90Repas = {render: render, renderHome: renderHome, todayMenu: todayMenu};
 })();
