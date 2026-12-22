@@ -173,6 +173,13 @@
   .phthumb img{width:54px; height:72px; object-fit:cover; border-radius:9px; display:block;}
   .phthumb.sel{border-color:var(--accent);}
   label.phadd{display:block; text-align:center; cursor:pointer;} label.phadd.off{opacity:.6;}
+  /* ---------- Rappels ---------- */
+  .rrow{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 0; border-top:1px solid var(--line); font-size:14px;}
+  .rrow:first-of-type{border-top:none;}
+  .rlab{display:flex; align-items:center; gap:10px; flex:1;}
+  .rtime{border:1px solid var(--line); background:var(--surface); color:var(--text); border-radius:10px; padding:7px 8px; font-size:16px; font-family:inherit;}
+  textarea#sa-text{width:100%; border:1px solid var(--line); background:var(--surface); color:var(--text); border-radius:12px; padding:11px 12px; font-size:16px; font-family:inherit;}
+  .btn:disabled{opacity:.45; cursor:default;}
   /* ---------- Coach ---------- */
   .chat{margin-top:12px; display:flex; flex-direction:column;}
   pre.ctxpre{white-space:pre-wrap; word-break:break-word; font-size:11px; line-height:1.4; background:var(--surface-2); border-radius:10px; padding:10px; margin:0; max-height:260px; overflow:auto; font-family:ui-monospace,Menlo,monospace;}
@@ -437,7 +444,9 @@
       <button type="button" class="btn full" id="save-config">Enregistrer mon profil</button>
       <div class="status" id="cfg-status" role="status"></div>
 
-      <div class="card" style="margin-top:18px">
+      <div id="rappels-root" style="margin-top:18px"></div>
+
+      <div class="card">
         <h2>Mes données</h2>
         <div class="hint" style="margin-bottom:12px">Tout reste sur cet appareil. Les photos ne font pas partie de la sauvegarde : elles restent dans l'application. Copiez la sauvegarde ci-dessous et conservez-la dans vos notes ou vos messages : c'est le seul moyen de retrouver vos données si l'application est réinstallée.</div>
         <div class="field">
@@ -484,7 +493,7 @@
 
 <script src="repas-data.js"></script>
 <script src="repas.js"></script>
-<script src="exo-data.js"></script><script src="exo.js"></script><script src="suivi.js"></script><script src="coach.js"></script>
+<script src="exo-data.js"></script><script src="exo.js"></script><script src="suivi.js"></script><script src="coach.js"></script><script src="rappels.js"></script>
 <script>
 (function(){
   'use strict';
@@ -511,7 +520,8 @@
       days:{},
       plan:{start:'', cycle:0, over:{}, eaten:{}, shop:{}},
       sport:{start:'', done:{}},
-      coach:{consent:false, consentAt:'', history:[], usage:{}}
+      coach:{consent:false, consentAt:'', history:[], usage:{}},
+      rappels:{}
     };
   }
   var S = load();
@@ -531,6 +541,7 @@
     base.sport = Object.assign(defaults().sport, o.sport || {});
     if(!base.sport.done) base.sport.done = {};
     base.coach = Object.assign(defaults().coach, o.coach || {});
+    base.rappels = o.rappels || {};
     return base;
   }
   function save(){
@@ -710,6 +721,7 @@
     var p = S.profile, a = p.alcool;
     $('cfg-depart').value = p.depart; $('cfg-etape').value = p.etape; $('cfg-final').value = p.final;
     $('cfg-taille-cm').value = p.tailleCm; $('cfg-taille').value = p.tour;
+    if(window.O90Rappels) window.O90Rappels.render();
     $('cfg-vin').value = a.vin; $('cfg-biere').value = a.biere; $('cfg-apero').value = a.apero; $('cfg-fort').value = a.fort; $('cfg-sans').value = a.sans;
   }
   $('save-config').addEventListener('click', function(){
@@ -772,7 +784,8 @@
   $('modal-cancel').addEventListener('click', function(){ pending = null; $('modal').classList.remove('open'); });
   $('modal-ok').addEventListener('click', function(){ var f = pending; pending = null; $('modal').classList.remove('open'); if(f) f(); });
 
-  window.O90 = {state:function(){ return S; }, save:save, today:today, confirm:confirmBox, day:day, refresh:function(){ renderChecklist(); renderDash(); renderSuivi(); }};
+  window.O90 = {state:function(){ return S; }, save:save, today:today, confirm:confirmBox, day:day, refresh:function(){ renderChecklist(); renderDash(); renderSuivi(); },
+    reload:function(){ renderToday(); renderChecklist(); renderDash(); renderSuivi(); }};
 
   /* ---------- Démarrage ---------- */
   (function(){ var s = new Date().toLocaleDateString('fr-FR',{weekday:'long', day:'numeric', month:'long'}); $('header-date').textContent = s.charAt(0).toUpperCase()+s.slice(1); })();
